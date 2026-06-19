@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-5YW0T2C109"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-5YW0T2C109');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    
+    <title id="seo-title">단위 요예~킹 | 신나는 초등 수학 단위 변환 레이싱 게임</title>
+    <meta id="seo-desc" name="description" content="가입, 설치, 광고 없이 브라우저에서 바로 즐기는 초등 수학 단위 변환 게임! 길이, 들이, 무게, 시간, 넓이, 부피까지 최대 4인용 레이싱으로 친구들과 재미있게 학습해 보세요.">
+    <meta id="seo-kw" name="keywords" content="초등수학, 단위변환, 수학게임, 단위환산, 교실놀이, 4인용게임, 길이재기, 무게와들이, 웹게임, 교육용게임">
+    <meta name="author" content="KingsMath">
+
+    <meta property="og:type" content="website">
+    <meta id="og-title" property="og:title" content="단위 요예~킹 | 초등 수학 단위 변환 게임">
+    <meta id="og-desc" property="og:description" content="설치와 가입은 NO! 최대 4명이 함께 즐기는 짜릿한 단위 변환 레이싱 게임. 지금 바로 시작하세요!">
+    <meta property="og:image" content="main.png"> 
+    <meta property="og:url" content="https://킹수학.com">
+    <meta property="og:site_name" content="단위 요예~킹">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta id="tw-title" name="twitter:title" content="단위 요예~킹 | 초등 수학 단위 변환 게임">
+    <meta id="tw-desc" name="twitter:description" content="설치와 가입은 NO! 최대 4명이 함께 즐기는 짜릿한 단위 변환 레이싱 게임.">
+    <meta name="twitter:image" content="main.png">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #1a1a2e; --card-bg: #16213e;
+            --p1-color: #ff4757; --p2-color: #1e90ff; 
+            --p3-color: #2ed573; --p4-color: #ffa502;
+        }
+
+        body {
+            font-family: 'Jua', 'Noto Sans KR', sans-serif;
+            background-color: var(--bg-dark);
+            color: #fff; margin: 0; padding: 0;
+            width: 100vw; height: 100vh; overflow: hidden; 
+            user-select: none; -webkit-user-select: none; -moz-user-select: none;
+            touch-action: none; overscroll-behavior: none; -webkit-tap-highlight-color: transparent;
+        }
+
+        * { -webkit-user-drag: none; outline: none; }
+
+        #setup-screen { overflow-y: auto; height: 100vh; touch-action: pan-y; }
+
+        .cat-btn { transition: all 0.2s; border: 3px solid #444; background: #222; }
+        .cat-btn.selected {
+            border-color: #f1c40f; background: rgba(241, 196, 15, 0.2);
+            box-shadow: 0 0 10px rgba(241, 196, 15, 0.5); transform: translateY(-3px);
+        }
+
+        .player-btn { transition: all 0.2s; border: 3px solid #444; background: #222; }
+        .player-btn.selected { border-color: #00cec9; background: #00cec9; color: #fff; }
+
+        .team-card {
+            background: var(--card-bg); border-radius: 1.5vw; box-shadow: 0 8px 0 #0f172a;
+            position: relative; overflow: hidden; border: 4px solid #333; transition: all 0.3s;
+            display: flex; flex-direction: column; padding: 1vw; 
+            min-width: 0; width: 100%; height: 100%;
+        }
+        .team-1 { border-color: var(--p1-color); }
+        .team-2 { border-color: var(--p2-color); }
+        .team-3 { border-color: var(--p3-color); }
+        .team-4 { border-color: var(--p4-color); }
+
+        .progress-bar { background: rgba(255,255,255,0.1); height: 1.5vh; border-radius: 10px; margin-bottom: 1vh; overflow: hidden; min-height: 10px; }
+        .progress-fill { height: 100%; width: 0%; transition: width 0.3s ease; }
+        .team-1 .progress-fill { background: var(--p1-color); }
+        .team-2 .progress-fill { background: var(--p2-color); }
+        .team-3 .progress-fill { background: var(--p3-color); }
+        .team-4 .progress-fill { background: var(--p4-color); }
+
+        .player-title { font-size: clamp(1rem, 2vw, 1.8rem); margin-bottom: 0.5vh; }
+        .score-info { font-size: clamp(1rem, 1.5vw, 1.5rem); margin-bottom: 1.5vh; }
+        .score-text { font-size: clamp(1.5rem, 3vw, 2.5rem); }
+        
+        .question-box { font-size: clamp(1.2rem, 3vw, 3.5rem); line-height: 1.2; margin-bottom: 1vh; }
+        
+        .btn-text { 
+            font-size: clamp(0.75rem, 1.3vw, 1.8rem); 
+            line-height: 1; 
+            white-space: nowrap; 
+            letter-spacing: -0.5px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            width: 100%;
+        }
+
+        .choice-btn {
+            background: #fff; color: #333; border-radius: 1vw; box-shadow: 0 5px 0 #ccc;
+            transition: transform 0.1s, box-shadow 0.1s; display: flex; align-items: center; justify-content: center;
+            padding: 1vh 0.2vw; z-index: 10; min-height: 7vh; overflow: hidden;
+        }
+        .choice-btn:active { transform: translateY(5px); box-shadow: none; }
+        
+        .feedback-container {
+            position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            z-index: 1500; display: none; flex-direction: column; align-items: center;
+            pointer-events: none; animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); width: 100%;
+        }
+
+        .feedback-img {
+            width: 100%; max-width: 300px; height: auto; max-height: 40vh; 
+            aspect-ratio: 3/4; object-fit: contain; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.5));
+        }
+
+        .speech-bubble {
+            background: #fff; color: #ff4757; padding: 1vh 2vw; border-radius: 30px;
+            font-size: clamp(1rem, 2.5vw, 1.8rem); box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+            position: relative; margin-bottom: 3.5vh; border: 4px solid #ff4757; white-space: nowrap;
+        }
+        .speech-bubble::after {
+            content: ''; position: absolute; bottom: -12px; left: 50%;
+            transform: translateX(-50%); border-width: 12px 12px 0;
+            border-style: solid; border-color: #ff4757 transparent transparent transparent;
+        }
+
+        .penalty-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.8); z-index: 1000;
+            display: none; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 10vh; backdrop-filter: blur(3px);
+        }
+        .penalty-time { font-size: clamp(5rem, 10vw, 8rem); color: #ff4757; text-shadow: 0 0 20px #ff4757; animation: pulse 1s infinite; z-index: 1001; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+
+        @keyframes popUp { 
+            from { transform: translateX(-50%) translateY(50px) scale(0.5); opacity: 0; } 
+            to { transform: translateX(-50%) translateY(0) scale(1); opacity: 1; } 
+        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+        
+        .winner-screen {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000;
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        /* 모달 및 언어 선택기는 기본 폰트 적용 (게임 폰트와 충돌 방지) */
+        #langSelectorContainer, #langModal, #toastNotification {
+            font-family: 'Noto Sans KR', sans-serif;
+            letter-spacing: normal;
+        }
+        
+        /* 폰트 어썸 아이콘은 제외하고 박스 사이징 강제 보정 */
+        #langSelectorContainer *, #langModal *:not(i), #toastNotification *:not(i) {
+            box-sizing: border-box !important;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 8px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: rgba(31, 41, 55, 0.5); border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+
+        .lang-modal-overlay {
+            opacity: 0; visibility: hidden; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .lang-modal-overlay.active { opacity: 1; visibility: visible; }
+        .lang-modal-content {
+            transform: scale(0.95) translateY(-10px); opacity: 0; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .lang-modal-overlay.active .lang-modal-content { transform: scale(1) translateY(0); opacity: 1; }
+
+        .lang-toast { transform: translateY(100%); opacity: 0; transition: all 0.3s ease; }
+        .lang-toast.show { transform: translateY(0); opacity: 1; }
+        
+        .dynamic-text { transition: font-size 0.2s ease; }
+    </style>
+</head>
+<body>
+
+    <div id="langSelectorContainer" class="absolute top-4 right-4 sm:top-6 sm:right-6 z-[99999]">
+        <button id="langTriggerBtn" class="flex items-center gap-2 bg-gray-800 hover:bg-gray-700 border-2 border-gray-600 rounded-full px-4 py-2 transition-all duration-200 text-sm font-medium shadow-[0_0_15px_rgba(0,0,0,0.5)]">
+            <i class="fa-solid fa-globe text-gray-400"></i>
+            <img id="currentFlag" src="https://flagcdn.com/w40/kr.png" alt="KR" class="w-5 h-auto rounded-[2px] shadow-sm">
+            <span id="currentLangName" class="hidden sm:inline-block text-white">한국어</span>
+            <i class="fa-solid fa-chevron-down text-gray-400 ml-1 text-xs"></i>
+        </button>
+    </div>
+
+    <div id="setup-screen" class="flex flex-col items-center p-4 w-full justify-center">
+        <img src="main.png" alt="메인 이미지" id="main-img" class="w-auto max-h-[30vh] object-contain mb-4 rounded-xl shadow-2xl drop-shadow-2xl" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'300\' height=\'200\'%3E%3Crect width=\'300\' height=\'200\' fill=\'%23333\'/%3E%3Ctext x=\'50%25\' y=\'50%25\' font-size=\'24\' text-anchor=\'middle\' fill=\'white\' font-family=\'Jua\'%3Emain.png 파일을 넣어주세요%3C/text%3E%3C/svg%3E'">
+
+        <div class="flex flex-wrap gap-4 mb-6 justify-center">
+            <button id="btn-info-modal" class="dynamic-text flex items-center gap-2 bg-gray-800 border-2 border-gray-600 hover:bg-gray-700 text-white px-6 py-2 rounded-full shadow-lg transition active:scale-95 text-xl md:text-2xl" data-i18n="btn_info">
+                📖 단위 알아보기
+            </button>
+            <button id="btn-howto-modal" class="dynamic-text flex items-center gap-2 bg-blue-800 border-2 border-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-full shadow-lg transition active:scale-95 text-xl md:text-2xl" data-i18n="btn_howto">
+                🎮 게임 방법
+            </button>
+        </div>
+
+        <div class="w-full max-w-4xl text-center mb-4">
+            <h2 class="dynamic-text text-xl text-gray-300 mb-2" data-i18n="cat_title">📚 문제 영역 (복수 선택 가능)</h2>
+            <div class="flex flex-wrap justify-center gap-2" id="category-options">
+                <button class="cat-btn selected px-5 py-2 rounded-full text-lg text-white dynamic-text" data-val="length" data-i18n="cat_len">📏 길이</button>
+                <button class="cat-btn selected px-5 py-2 rounded-full text-lg text-white dynamic-text" data-val="capacity" data-i18n="cat_cap">🥛 들이</button>
+                <button class="cat-btn selected px-5 py-2 rounded-full text-lg text-white dynamic-text" data-val="weight" data-i18n="cat_wei">⚖️ 무게</button>
+                <button class="cat-btn selected px-5 py-2 rounded-full text-lg text-white dynamic-text" data-val="time" data-i18n="cat_tim">⏱️ 시간</button>
+                <button class="cat-btn selected px-5 py-2 rounded-full text-lg text-white dynamic-text" data-val="angle" data-i18n="cat_ang">📐 각도</button>
+                <button class="cat-btn px-5 py-2 rounded-full text-lg text-white dynamic-text" data-val="area" data-i18n="cat_are">🟩 넓이</button>
+                <button class="cat-btn px-5 py-2 rounded-full text-lg text-white dynamic-text" data-val="volume" data-i18n="cat_vol">📦 부피/들이</button>
+            </div>
+            <p id="cat-warning" class="dynamic-text text-red-400 mt-2 hidden" data-i18n="cat_warn">최소 1개 이상의 영역을 선택해주세요!</p>
+        </div>
+
+        <div class="w-full max-w-2xl text-center mb-6">
+            <h2 class="dynamic-text text-xl text-gray-300 mb-2" data-i18n="player_title">👥 참여 인원</h2>
+            <div class="flex justify-center gap-3" id="player-options">
+                <button class="player-btn px-5 py-2 rounded-xl text-lg text-gray-400 dynamic-text" data-val="1" data-i18n="p1">1인</button>
+                <button class="player-btn px-5 py-2 rounded-xl text-lg text-gray-400 dynamic-text" data-val="2" data-i18n="p2">2인</button>
+                <button class="player-btn px-5 py-2 rounded-xl text-lg text-gray-400 dynamic-text" data-val="3" data-i18n="p3">3인</button>
+                <button class="player-btn selected px-5 py-2 rounded-xl text-lg dynamic-text" data-val="4" data-i18n="p4">4인</button>
+            </div>
+        </div>
+
+        <button id="btn-start" class="dynamic-text bg-gradient-to-r from-pink-500 to-orange-400 hover:from-pink-600 hover:to-orange-500 text-white text-3xl py-3 px-10 rounded-full shadow-2xl transform transition hover:scale-105 active:scale-95" data-i18n="btn_start">
+            🚀 레이스 시작!
+        </button>
+    </div>
+
+    <div id="info-modal" class="hidden fixed inset-0 bg-black/85 z-[2000] flex justify-center items-center backdrop-blur-sm p-4">
+        <div class="bg-gray-900 border-4 border-yellow-400 rounded-[2rem] p-6 w-full max-w-3xl relative flex flex-col items-center shadow-[0_0_40px_rgba(251,191,36,0.3)] min-h-[60vh]">
+            <button id="btn-close-info" class="absolute top-4 right-6 text-gray-400 hover:text-white text-4xl transition active:scale-90">&times;</button>
+            <h2 class="dynamic-text text-3xl md:text-5xl text-yellow-400 mb-8 drop-shadow-md mt-4" data-i18n="info_h2">💡 단위 알아보기</h2>
+            <div class="flex w-full items-center justify-between mb-8 flex-1">
+                <button id="btn-prev-info" class="text-5xl md:text-7xl text-gray-500 hover:text-white active:scale-90 transition p-2">&#9664;</button>
+                <div id="info-content" class="flex-1 flex flex-col items-center text-center px-2">
+                    <h3 id="info-title" class="dynamic-text text-3xl md:text-4xl text-white mb-6 bg-gray-800 px-8 py-3 rounded-full border-2 border-gray-600">📏 길이</h3>
+                    <div id="info-lines" class="text-2xl md:text-4xl text-gray-200 space-y-4 tracking-wide"></div>
+                </div>
+                <button id="btn-next-info" class="text-5xl md:text-7xl text-gray-500 hover:text-white active:scale-90 transition p-2">&#9654;</button>
+            </div>
+            <img id="info-character-img" src="1p-o.png" alt="도우미 캐릭터" class="w-40 md:w-56 h-auto object-contain drop-shadow-2xl animate-float mt-auto" onerror="this.style.display='none'">
+        </div>
+    </div>
+
+    <div id="howto-modal" class="hidden fixed inset-0 bg-black/85 z-[2000] flex justify-center items-center backdrop-blur-sm p-4">
+        <div class="bg-gray-900 border-4 border-blue-400 rounded-[2rem] p-6 w-full max-w-2xl relative flex flex-col items-center shadow-[0_0_40px_rgba(59,130,246,0.3)] min-h-[50vh]">
+            <button id="btn-close-howto" class="absolute top-4 right-6 text-gray-400 hover:text-white text-4xl transition active:scale-90">&times;</button>
+            <h2 class="dynamic-text text-3xl md:text-5xl text-blue-400 mb-8 drop-shadow-md mt-4" data-i18n="howto_h2">🎮 게임 방법</h2>
+            <div class="text-xl md:text-3xl text-gray-200 space-y-6 text-left w-full px-4 md:px-12 break-keep">
+                <p class="dynamic-text" data-i18n="howto_1"><span class="text-yellow-400">1.</span> 풀고 싶은 단위 영역과 참여 인원을 선택하고 <span class="text-pink-400">레이스 시작!</span></p>
+                <p class="dynamic-text" data-i18n="howto_2"><span class="text-yellow-400">2.</span> 문제가 나오면, 양쪽 보기 중 올바른 값을 <span class="text-blue-400">빠르게 터치</span>하세요.</p>
+                <p class="dynamic-text" data-i18n="howto_3"><span class="text-yellow-400">3.</span> 앗! 틀리면 <span class="text-red-400">3초 동안 패널티</span>를 받아 터치할 수 없어요. 신중하게 고르세요!</p>
+                <p class="dynamic-text" data-i18n="howto_4"><span class="text-yellow-400">4.</span> 가장 먼저 <span class="text-green-400">10문제</span>를 맞히는 플레이어가 단위 요예~킹! 👑</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="game-screen" class="hidden w-full h-full flex flex-col p-2">
+        <div class="dynamic-text text-center text-lg md:text-xl text-gray-400 mb-1" style="height: 4vh; min-height: 24px;" data-i18n="game_goal">🏆 먼저 10문제를 맞추는 사람이 승리!</div>
+        <div id="game-board" class="flex-1 grid gap-2 md:gap-4 w-full pb-2 h-full"></div>
+        <button id="btn-home" class="dynamic-text absolute top-2 left-2 bg-gray-800 p-2 md:p-3 rounded-full border-2 border-gray-600 active:scale-90 transition z-[1000] text-sm md:text-base cursor-pointer" data-i18n="btn_home">🏠 홈으로</button>
+    </div>
+
+    <div id="winner-screen" class="winner-screen">
+        <h1 class="text-5xl md:text-7xl text-yellow-400 mb-6 drop-shadow-lg text-center" id="winner-title">🎉 플레이어 1 우승! 🎉</h1>
+        <button onclick="location.reload()" class="dynamic-text mt-8 bg-blue-500 text-white text-2xl md:text-3xl py-3 px-8 rounded-full border-b-4 border-blue-700 active:translate-y-1 active:border-b-0" data-i18n="btn_restart">
+            🔄 다시 하기
+        </button>
+    </div>
+
+    <div id="langModal" class="lang-modal-overlay fixed inset-0 z-[99999] flex items-start sm:items-center justify-center bg-black/80 backdrop-blur-sm pt-16 sm:pt-0 px-4">
+        <div class="lang-modal-content bg-gray-900 border border-gray-700 rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.8)] w-full max-w-4xl max-h-[85vh] flex flex-col overflow-hidden">
+            
+            <div class="flex items-center justify-between p-5 border-b border-gray-800 bg-gray-900/95 sticky top-0 z-10">
+                <div>
+                    <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                        <i class="fa-solid fa-language text-yellow-500"></i>
+                        <span>Language / 언어</span>
+                    </h2>
+                </div>
+                <button id="closeModalBtn" class="w-10 h-10 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-400 hover:text-white transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <div class="p-5 pb-2 bg-gray-900">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    <input type="text" id="searchInput" placeholder="Search / 검색 ..." 
+                        class="w-full bg-gray-800 border border-gray-700 text-white text-sm rounded-xl focus:ring-2 focus:ring-yellow-500 focus:border-yellow-500 block pl-11 p-3.5 outline-none transition-all placeholder-gray-500">
+                </div>
+            </div>
+
+            <div class="p-5 overflow-y-auto custom-scrollbar flex-1">
+                <div id="languageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3"></div>
+                <div id="noResult" class="hidden flex-col items-center justify-center py-12 text-gray-500">
+                    <i class="fa-regular fa-face-frown-open text-4xl mb-3"></i>
+                    <p>No results / 검색 결과 없음</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toastNotification" class="lang-toast fixed bottom-6 right-6 bg-gray-800 border border-gray-700 shadow-2xl rounded-xl p-4 flex items-center gap-3 z-[99999]">
+        <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center text-green-400">
+            <i class="fa-solid fa-check"></i>
+        </div>
+        <div>
+            <p id="ui-toast" class="text-sm font-medium text-white">언어가 변경되었습니다.</p>
+            <p id="toastLangName" class="text-xs text-gray-400">Korean</p>
+        </div>
+    </div>
+
+    <script>
+        const i18nData = {
+            'ko': {
+                title: "단위 요예~킹 | 신나는 초등 수학 단위 변환 레이싱 게임",
+                desc: "가입, 설치, 광고 없이 브라우저에서 바로 즐기는 초등 수학 단위 변환 게임! 길이, 들이, 무게, 시간, 넓이, 부피까지 최대 4인용 레이싱으로 친구들과 재미있게 학습해 보세요.",
+                kw: "초등수학, 단위변환, 수학게임, 단위환산, 교실놀이, 4인용게임, 길이재기, 무게와들이, 웹게임, 교육용게임",
+                btn_info: "📖 단위 알아보기", btn_howto: "🎮 게임 방법", cat_title: "📚 문제 영역 (복수 선택 가능)",
+                cat_len: "📏 길이", cat_cap: "🥛 들이", cat_wei: "⚖️ 무게", cat_tim: "⏱️ 시간", cat_ang: "📐 각도", cat_are: "🟩 넓이", cat_vol: "📦 부피/들이",
+                cat_warn: "최소 1개 이상의 영역을 선택해주세요!", player_title: "👥 참여 인원", p1: "1인", p2: "2인", p3: "3인", p4: "4인", btn_start: "🚀 레이스 시작!",
+                info_h2: "💡 단위 알아보기", howto_h2: "🎮 게임 방법",
+                howto_1: "<span class='text-yellow-400'>1.</span> 풀고 싶은 단위 영역과 참여 인원을 선택하고 <span class='text-pink-400'>레이스 시작!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> 문제가 나오면, 양쪽 보기 중 올바른 값을 <span class='text-blue-400'>빠르게 터치</span>하세요.",
+                howto_3: "<span class='text-yellow-400'>3.</span> 앗! 틀리면 <span class='text-red-400'>3초 동안 패널티</span>를 받아 터치할 수 없어요. 신중하게 고르세요!",
+                howto_4: "<span class='text-yellow-400'>4.</span> 가장 먼저 <span class='text-green-400'>10문제</span>를 맞히는 플레이어가 단위 요예~킹! 👑",
+                game_goal: "🏆 먼저 10문제를 맞추는 사람이 승리!", btn_home: "🏠 홈으로", player: "Player", win_msg: "우승!", btn_restart: "🔄 다시 하기", penalty: "앗, 틀렸어요!", toast: "언어가 변경되었습니다."
+            },
+            'en': {
+                title: "Math King | Fun Elementary Unit Conversion Race",
+                desc: "Enjoy a web-based math game without installation! Learn length, capacity, weight, time, area, and volume in a 4-player race.",
+                kw: "math game, unit conversion, elementary math, web game, educational game",
+                btn_info: "📖 Learn Units", btn_howto: "🎮 How to Play", cat_title: "📚 Topics (Select multiple)",
+                cat_len: "📏 Length", cat_cap: "🥛 Capacity", cat_wei: "⚖️ Weight", cat_tim: "⏱️ Time", cat_ang: "📐 Angle", cat_are: "🟩 Area", cat_vol: "📦 Volume",
+                cat_warn: "Please select at least one topic!", player_title: "👥 Players", p1: "1P", p2: "2P", p3: "3P", p4: "4P", btn_start: "🚀 Start Race!",
+                info_h2: "💡 Learn Units", howto_h2: "🎮 How to Play",
+                howto_1: "<span class='text-yellow-400'>1.</span> Select topics and players, then <span class='text-pink-400'>Start!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Touch the correct answer quickly.",
+                howto_3: "<span class='text-yellow-400'>3.</span> Oops! Wrong answer? <span class='text-red-400'>3 sec penalty!</span> Choose carefully!",
+                howto_4: "<span class='text-yellow-400'>4.</span> First to <span class='text-green-400'>10 points</span> is the Math King! 👑",
+                game_goal: "🏆 First to 10 points wins!", btn_home: "🏠 Home", player: "Player", win_msg: "Wins!", btn_restart: "🔄 Play Again", penalty: "Oops, wrong!", toast: "Language changed."
+            },
+            'zh': {
+                title: "数学之王 | 趣味小学单位换算赛车游戏",
+                desc: "无需注册下载，直接在浏览器中玩！学习长度、容量、重量、时间、面积和体积。最多支持4人赛车。",
+                kw: "小学数学, 单位换算, 数学游戏, 教育游戏, 网页游戏",
+                btn_info: "📖 学习单位", btn_howto: "🎮 玩法说明", cat_title: "📚 选择题目 (可多选)",
+                cat_len: "📏 长度", cat_cap: "🥛 容量", cat_wei: "⚖️ 重量", cat_tim: "⏱️ 时间", cat_ang: "📐 角度", cat_are: "🟩 面积", cat_vol: "📦 体积",
+                cat_warn: "请至少选择一个题目！", player_title: "👥 玩家人数", p1: "1人", p2: "2人", p3: "3人", p4: "4人", btn_start: "🚀 开始比赛！",
+                info_h2: "💡 学习单位", howto_h2: "🎮 玩法说明",
+                howto_1: "<span class='text-yellow-400'>1.</span> 选择题目和玩家人数，然后<span class='text-pink-400'>开始！</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> 快速点击正确答案。",
+                howto_3: "<span class='text-yellow-400'>3.</span> 答错会有<span class='text-red-400'>3秒惩罚</span>！请小心！",
+                howto_4: "<span class='text-yellow-400'>4.</span> 最先获得<span class='text-green-400'>10分</span>的玩家就是数学之王！👑",
+                game_goal: "🏆 最先获得10分者获胜！", btn_home: "🏠 主页", player: "玩家", win_msg: "获胜！", btn_restart: "🔄 再玩一次", penalty: "哎呀，错了！", toast: "语言已更改。"
+            },
+            'ja': {
+                title: "算数キング | 楽しい単位変換レースゲーム",
+                desc: "登録やインストールなし！長さ、かさ、重さ、時間、面積、体積を学べる最大4人対戦の教育ゲーム。",
+                kw: "小学生算数, 単位変換, 算数ゲーム, ブラウザゲーム, 教育ゲーム",
+                btn_info: "📖 単位を学ぶ", btn_howto: "🎮 遊び方", cat_title: "📚 トピック (複数選択可)",
+                cat_len: "📏 長さ", cat_cap: "🥛 かさ", cat_wei: "⚖️ 重さ", cat_tim: "⏱️ 時間", cat_ang: "📐 角度", cat_are: "🟩 面積", cat_vol: "📦 体積",
+                cat_warn: "少なくとも1つ選んでください！", player_title: "👥 プレイ人数", p1: "1人", p2: "2人", p3: "3人", p4: "4人", btn_start: "🚀 レース開始！",
+                info_h2: "💡 単位を学ぶ", howto_h2: "🎮 遊び方",
+                howto_1: "<span class='text-yellow-400'>1.</span> トピックと人数を選んで<span class='text-pink-400'>開始！</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> 正しい答えをすばやくタッチしてね。",
+                howto_3: "<span class='text-yellow-400'>3.</span> 間違えると<span class='text-red-400'>3秒のペナルティ</span>！気をつけて！",
+                howto_4: "<span class='text-yellow-400'>4.</span> 最初に<span class='text-green-400'>10問</span>正解した人が算数キング！👑",
+                game_goal: "🏆 先に10問正解した人が勝ち！", btn_home: "🏠 ホーム", player: "プレイヤー", win_msg: "優勝！", btn_restart: "🔄 もう一度", penalty: "おっと、間違い！", toast: "言語が変更されました。"
+            },
+            'es': {
+                title: "Rey de las Mates | Juego de Conversión de Unidades",
+                desc: "¡Aprende jugando! Longitud, capacidad, peso, tiempo, área y volumen. Carreras de hasta 4 jugadores.",
+                kw: "matemáticas, primaria, juego de matemáticas, conversión, juego educativo",
+                btn_info: "📖 Unidades", btn_howto: "🎮 Cómo Jugar", cat_title: "📚 Temas (Múltiple opción)",
+                cat_len: "📏 Longitud", cat_cap: "🥛 Capacidad", cat_wei: "⚖️ Peso", cat_tim: "⏱️ Tiempo", cat_ang: "📐 Ángulo", cat_are: "🟩 Área", cat_vol: "📦 Volumen",
+                cat_warn: "¡Elige al menos un tema!", player_title: "👥 Jugadores", p1: "1 J", p2: "2 J", p3: "3 J", p4: "4 J", btn_start: "🚀 ¡Empezar!",
+                info_h2: "💡 Unidades", howto_h2: "🎮 Cómo Jugar",
+                howto_1: "<span class='text-yellow-400'>1.</span> Elige temas, jugadores y <span class='text-pink-400'>¡Empieza!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Toca rápido la respuesta correcta.",
+                howto_3: "<span class='text-yellow-400'>3.</span> ¡Penalización de <span class='text-red-400'>3 seg</span> si fallas! ¡Cuidado!",
+                howto_4: "<span class='text-yellow-400'>4.</span> ¡El primero con <span class='text-green-400'>10 puntos</span> es el Rey de las Mates! 👑",
+                game_goal: "🏆 ¡El primero en lograr 10 gana!", btn_home: "🏠 Inicio", player: "Jugador", win_msg: "¡Gana!", btn_restart: "🔄 Jugar de nuevo", penalty: "¡Ups, error!", toast: "Idioma cambiado."
+            },
+            'fr': {
+                title: "Roi des Maths | Course de Conversion d'Unités",
+                desc: "Apprends la longueur, la capacité, le poids, le temps et bien plus dans ce jeu de course à 4 joueurs !",
+                kw: "mathématiques, école primaire, jeu éducatif, conversion d'unités",
+                btn_info: "📖 Unités", btn_howto: "🎮 Comment Jouer", cat_title: "📚 Sujets (Choix multiple)",
+                cat_len: "📏 Longueur", cat_cap: "🥛 Capacité", cat_wei: "⚖️ Poids", cat_tim: "⏱️ Temps", cat_ang: "📐 Angle", cat_are: "🟩 Surface", cat_vol: "📦 Volume",
+                cat_warn: "Choisissez au moins un sujet !", player_title: "👥 Joueurs", p1: "1 J", p2: "2 J", p3: "3 J", p4: "4 J", btn_start: "🚀 Commencer !",
+                info_h2: "💡 Unités", howto_h2: "🎮 Comment Jouer",
+                howto_1: "<span class='text-yellow-400'>1.</span> Sélectionnez les sujets et <span class='text-pink-400'>Commencez !</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Touchez rapidement la bonne réponse.",
+                howto_3: "<span class='text-yellow-400'>3.</span> <span class='text-red-400'>3 sec de pénalité</span> si c'est faux ! Attention !",
+                howto_4: "<span class='text-yellow-400'>4.</span> Le premier à <span class='text-green-400'>10 points</span> est le Roi des Maths ! 👑",
+                game_goal: "🏆 Le premier à 10 gagne !", btn_home: "🏠 Accueil", player: "Joueur", win_msg: "Gagne !", btn_restart: "🔄 Rejouer", penalty: "Oups, faux !", toast: "Langue modifiée."
+            },
+            'ru': {
+                title: "Король Математики | Игра на преобразование единиц",
+                desc: "Изучайте длину, объем, вес, время, площадь и массу. Играйте прямо в браузере без установок!",
+                kw: "математика, школа, обучающая игра, единицы измерения",
+                btn_info: "📖 Единицы", btn_howto: "🎮 Как играть", cat_title: "📚 Темы (Можно выбрать несколько)",
+                cat_len: "📏 Длина", cat_cap: "🥛 Объем", cat_wei: "⚖️ Вес", cat_tim: "⏱️ Время", cat_ang: "📐 Угол", cat_are: "🟩 Площадь", cat_vol: "📦 Вместимость",
+                cat_warn: "Выберите хотя бы одну тему!", player_title: "👥 Игроки", p1: "1 И", p2: "2 И", p3: "3 И", p4: "4 И", btn_start: "🚀 Начать гонку!",
+                info_h2: "💡 Единицы измерения", howto_h2: "🎮 Как играть",
+                howto_1: "<span class='text-yellow-400'>1.</span> Выберите темы и количество игроков, затем <span class='text-pink-400'>Начните!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Быстро касайтесь правильного ответа.",
+                howto_3: "<span class='text-yellow-400'>3.</span> Ошибка? <span class='text-red-400'>Штраф 3 сек!</span> Будьте внимательны!",
+                howto_4: "<span class='text-yellow-400'>4.</span> Первый, кто наберет <span class='text-green-400'>10 очков</span>, станет Королем! 👑",
+                game_goal: "🏆 Первый набравший 10 побеждает!", btn_home: "🏠 Домой", player: "Игрок", win_msg: "Победил!", btn_restart: "🔄 Играть снова", penalty: "Ой, ошибка!", toast: "Язык изменен."
+            },
+            'vi': {
+                title: "Vua Toán Học | Trò chơi Đổi Đơn Vị Tiểu Học",
+                desc: "Học chiều dài, dung tích, khối lượng, thời gian, diện tích và thể tích qua trò chơi đua xe 4 người vui nhộn.",
+                kw: "toán tiểu học, đổi đơn vị, trò chơi giáo dục, game toán học",
+                btn_info: "📖 Đơn Vị", btn_howto: "🎮 Cách chơi", cat_title: "📚 Chủ đề (Chọn nhiều)",
+                cat_len: "📏 Chiều dài", cat_cap: "🥛 Dung tích", cat_wei: "⚖️ Khối lượng", cat_tim: "⏱️ Thời gian", cat_ang: "📐 Góc", cat_are: "🟩 Diện tích", cat_vol: "📦 Thể tích",
+                cat_warn: "Vui lòng chọn ít nhất một chủ đề!", player_title: "👥 Người chơi", p1: "1 Người", p2: "2 Người", p3: "3 Người", p4: "4 Người", btn_start: "🚀 Bắt đầu đua!",
+                info_h2: "💡 Tìm hiểu đơn vị", howto_h2: "🎮 Cách chơi",
+                howto_1: "<span class='text-yellow-400'>1.</span> Chọn chủ đề và người chơi, rồi <span class='text-pink-400'>Bắt đầu!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Chạm nhanh vào câu trả lời đúng.",
+                howto_3: "<span class='text-yellow-400'>3.</span> Sai sẽ bị <span class='text-red-400'>phạt 3 giây</span>! Hãy cẩn thận!",
+                howto_4: "<span class='text-yellow-400'>4.</span> Ai đạt <span class='text-green-400'>10 điểm</span> trước là Vua Toán Học! 👑",
+                game_goal: "🏆 Đạt 10 điểm trước sẽ thắng!", btn_home: "🏠 Trang chủ", player: "Người chơi", win_msg: "Thắng!", btn_restart: "🔄 Chơi lại", penalty: "Ôi, sai rồi!", toast: "Ngôn ngữ đã thay đổi."
+            },
+            'id': {
+                title: "Raja Matematika | Game Konversi Satuan Seru",
+                desc: "Mainkan di browser tanpa instal! Belajar panjang, kapasitas, berat, waktu, luas, dan volume.",
+                kw: "matematika SD, konversi satuan, game edukasi, game matematika",
+                btn_info: "📖 Satuan", btn_howto: "🎮 Cara Main", cat_title: "📚 Topik (Pilih banyak)",
+                cat_len: "📏 Panjang", cat_cap: "🥛 Kapasitas", cat_wei: "⚖️ Berat", cat_tim: "⏱️ Waktu", cat_ang: "📐 Sudut", cat_are: "🟩 Luas", cat_vol: "📦 Volume",
+                cat_warn: "Pilih minimal satu topik!", player_title: "👥 Pemain", p1: "1 P", p2: "2 P", p3: "3 P", p4: "4 P", btn_start: "🚀 Mulai Balapan!",
+                info_h2: "💡 Belajar Satuan", howto_h2: "🎮 Cara Main",
+                howto_1: "<span class='text-yellow-400'>1.</span> Pilih topik dan jumlah pemain, lalu <span class='text-pink-400'>Mulai!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Sentuh jawaban yang benar dengan cepat.",
+                howto_3: "<span class='text-yellow-400'>3.</span> Salah? <span class='text-red-400'>Penalti 3 detik!</span> Hati-hati!",
+                howto_4: "<span class='text-yellow-400'>4.</span> Yang pertama capai <span class='text-green-400'>10 poin</span> adalah Raja Matematika! 👑",
+                game_goal: "🏆 Yang pertama 10 poin menang!", btn_home: "🏠 Beranda", player: "Pemain", win_msg: "Menang!", btn_restart: "🔄 Main Lagi", penalty: "Oops, salah!", toast: "Bahasa diubah."
+            },
+            'th': {
+                title: "ราชาคณิตศาสตร์ | เกมแปลงหน่วยสุดสนุก",
+                desc: "เรียนรู้ความยาว ความจุ น้ำหนัก เวลา พื้นที่ และปริมาตร เล่นในเบราว์เซอร์ได้เลย!",
+                kw: "คณิตศาสตร์ประถม, แปลงหน่วย, เกมการศึกษา, เกมคณิตศาสตร์",
+                btn_info: "📖 เรียนรู้หน่วย", btn_howto: "🎮 วิธีเล่น", cat_title: "📚 หัวข้อ (เลือกได้หลายข้อ)",
+                cat_len: "📏 ความยาว", cat_cap: "🥛 ความจุ", cat_wei: "⚖️ น้ำหนัก", cat_tim: "⏱️ เวลา", cat_ang: "📐 มุม", cat_are: "🟩 พื้นที่", cat_vol: "📦 ปริมาตร",
+                cat_warn: "กรุณาเลือกอย่างน้อยหนึ่งหัวข้อ!", player_title: "👥 ผู้เล่น", p1: "1 คน", p2: "2 คน", p3: "3 คน", p4: "4 คน", btn_start: "🚀 เริ่มแข่ง!",
+                info_h2: "💡 เรียนรู้หน่วย", howto_h2: "🎮 วิธีเล่น",
+                howto_1: "<span class='text-yellow-400'>1.</span> เลือกหัวข้อและจำนวนผู้เล่น จากนั้น<span class='text-pink-400'>เริ่มเลย!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> แตะคำตอบที่ถูกต้องอย่างรวดเร็ว",
+                howto_3: "<span class='text-yellow-400'>3.</span> ตอบผิด <span class='text-red-400'>พัก 3 วินาที</span>! ระวังด้วยนะ!",
+                howto_4: "<span class='text-yellow-400'>4.</span> ใครได้ <span class='text-green-400'>10 คะแนน</span> ก่อนคือราชาคณิตศาสตร์! 👑",
+                game_goal: "🏆 ใครได้ 10 คะแนนก่อนชนะ!", btn_home: "🏠 หน้าแรก", player: "ผู้เล่น", win_msg: "ชนะ!", btn_restart: "🔄 เล่นอีกครั้ง", penalty: "โอ๊ะ ผิด!", toast: "เปลี่ยนภาษาแล้ว"
+            },
+            'pt-br': {
+                title: "Rei da Matemática | Jogo de Conversão",
+                desc: "Aprenda comprimento, capacidade, peso, tempo, área e volume em um jogo de corrida divertido.",
+                kw: "matemática, jogo educativo, conversão de unidades",
+                btn_info: "📖 Unidades", btn_howto: "🎮 Como Jogar", cat_title: "📚 Tópicos (Múltipla escolha)",
+                cat_len: "📏 Comprimento", cat_cap: "🥛 Capacidade", cat_wei: "⚖️ Peso", cat_tim: "⏱️ Tempo", cat_ang: "📐 Ângulo", cat_are: "🟩 Área", cat_vol: "📦 Volume",
+                cat_warn: "Escolha pelo menos um tópico!", player_title: "👥 Jogadores", p1: "1 J", p2: "2 J", p3: "3 J", p4: "4 J", btn_start: "🚀 Começar!",
+                info_h2: "💡 Unidades", howto_h2: "🎮 Como Jogar",
+                howto_1: "<span class='text-yellow-400'>1.</span> Escolha tópicos e jogadores e <span class='text-pink-400'>Comece!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Toque na resposta certa rápido.",
+                howto_3: "<span class='text-yellow-400'>3.</span> Errou? <span class='text-red-400'>Punição de 3 seg!</span> Cuidado!",
+                howto_4: "<span class='text-yellow-400'>4.</span> O primeiro a fazer <span class='text-green-400'>10 pontos</span> é o Rei! 👑",
+                game_goal: "🏆 Quem fizer 10 pontos vence!", btn_home: "🏠 Início", player: "Jogador", win_msg: "Venceu!", btn_restart: "🔄 Jogar de novo", penalty: "Ops, erro!", toast: "Idioma alterado."
+            },
+            'hi': {
+                title: "मैथ किंग | मज़ेदार यूनिट गेम",
+                desc: "ब्राउज़र में सीधे खेलें! लंबाई, क्षमता, वजन, समय, क्षेत्र और आयतन सीखें।",
+                kw: "गणित खेल, यूनिट कनवर्ज़न, शैक्षिक खेल",
+                btn_info: "📖 यूनिट्स", btn_howto: "🎮 कैसे खेलें", cat_title: "📚 विषय (कई चुनें)",
+                cat_len: "📏 लंबाई", cat_cap: "🥛 क्षमता", cat_wei: "⚖️ वजन", cat_tim: "⏱️ समय", cat_ang: "📐 कोण", cat_are: "🟩 क्षेत्र", cat_vol: "📦 आयतन",
+                cat_warn: "कृपया कम से कम एक विषय चुनें!", player_title: "👥 खिलाड़ी", p1: "1 ख", p2: "2 ख", p3: "3 ख", p4: "4 ख", btn_start: "🚀 रेस शुरू!",
+                info_h2: "💡 यूनिट्स सीखें", howto_h2: "🎮 कैसे खेलें",
+                howto_1: "<span class='text-yellow-400'>1.</span> विषय चुनें और <span class='text-pink-400'>रेस शुरू करें!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> सही उत्तर को तेज़ी से छुएं।",
+                howto_3: "<span class='text-yellow-400'>3.</span> गलत? <span class='text-red-400'>3 सेकंड की पेनल्टी!</span>",
+                howto_4: "<span class='text-yellow-400'>4.</span> सबसे पहले <span class='text-green-400'>10 अंक</span> पाने वाला मैथ किंग है! 👑",
+                game_goal: "🏆 10 अंक पहले पाने वाला जीतेगा!", btn_home: "🏠 होम", player: "खिलाड़ी", win_msg: "जीता!", btn_restart: "🔄 फिर से खेलें", penalty: "अरे, गलत!", toast: "भाषा बदल दी गई है।"
+            },
+            'bn': {
+                title: "ম্যাথ কিং | ইউনিট রূপান্তর গেম",
+                desc: "দৈর্ঘ্য, ক্ষমতা, ওজন, সময়, এলাকা এবং আয়তন শিখুন। ব্রাউজারেই খেলুন!",
+                kw: "গণিত গেম, ইউনিট রূপান্তর, শিক্ষামূলক গেম",
+                btn_info: "📖 ইউনিটগুলি জানুন", btn_howto: "🎮 কীভাবে খেলবেন", cat_title: "📚 বিষয় (একাধিক নির্বাচন করুন)",
+                cat_len: "📏 দৈর্ঘ্য", cat_cap: "🥛 ক্ষমতা", cat_wei: "⚖️ ওজন", cat_tim: "⏱️ সময়", cat_ang: "📐 কোণ", cat_are: "🟩 এলাকা", cat_vol: "📦 আয়তন",
+                cat_warn: "কমপক্ষে একটি বিষয় নির্বাচন করুন!", player_title: "👥 খেলোয়াড়", p1: "১ খে", p2: "২ খে", p3: "৩ খে", p4: "৪ খে", btn_start: "🚀 রেস শুরু!",
+                info_h2: "💡 ইউনিটগুলি জানুন", howto_h2: "🎮 কীভাবে খেলবেন",
+                howto_1: "<span class='text-yellow-400'>1.</span> বিষয় এবং খেলোয়াড় নির্বাচন করুন, তারপর <span class='text-pink-400'>শুরু করুন!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> সঠিক উত্তরটি দ্রুত স্পর্শ করুন।",
+                howto_3: "<span class='text-yellow-400'>3.</span> ভুল হলে <span class='text-red-400'>৩ সেকেন্ড জরিমানা!</span> সাবধানে খেলুন!",
+                howto_4: "<span class='text-yellow-400'>4.</span> যিনি প্রথমে <span class='text-green-400'>১০ পয়েন্ট</span> পাবেন তিনিই ম্যাথ কিং! 👑",
+                game_goal: "🏆 প্রথমে ১০ পয়েন্ট পেলেই জয়ী!", btn_home: "🏠 হোম", player: "খেলোয়াড়", win_msg: "জয়ী!", btn_restart: "🔄 আবার খেলুন", penalty: "ওহ, ভুল!", toast: "ভাষা পরিবর্তন করা হয়েছে।"
+            },
+            'tr': {
+                title: "Matematik Kralı | Eğlenceli Birim Oyunu",
+                desc: "Kurulumsuz web tabanlı matematik oyunu! Uzunluk, kapasite, ağırlık, zaman ve alanı öğrenin.",
+                kw: "matematik oyunu, birim dönüştürme, eğitim oyunu",
+                btn_info: "📖 Birimler", btn_howto: "🎮 Nasıl Oynanır", cat_title: "📚 Konular (Çoklu seçim)",
+                cat_len: "📏 Uzunluk", cat_cap: "🥛 Kapasite", cat_wei: "⚖️ Ağırlık", cat_tim: "⏱️ Zaman", cat_ang: "📐 Açı", cat_are: "🟩 Alan", cat_vol: "📦 Hacim",
+                cat_warn: "Lütfen en az bir konu seçin!", player_title: "👥 Oyuncular", p1: "1 O", p2: "2 O", p3: "3 O", p4: "4 O", btn_start: "🚀 Yarışa Başla!",
+                info_h2: "💡 Birimleri Öğren", howto_h2: "🎮 Nasıl Oynanır",
+                howto_1: "<span class='text-yellow-400'>1.</span> Konuları seç ve <span class='text-pink-400'>Yarışa Başla!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Doğru cevaba hızlıca dokun.",
+                howto_3: "<span class='text-yellow-400'>3.</span> Yanlış mı? <span class='text-red-400'>3 sn ceza!</span> Dikkatli ol!",
+                howto_4: "<span class='text-yellow-400'>4.</span> <span class='text-green-400'>10 puana</span> ilk ulaşan Kral olur! 👑",
+                game_goal: "🏆 10 puana ilk ulaşan kazanır!", btn_home: "🏠 Ana Sayfa", player: "Oyuncu", win_msg: "Kazandı!", btn_restart: "🔄 Tekrar Oyna", penalty: "Oops, yanlış!", toast: "Dil değiştirildi."
+            },
+            'de': {
+                title: "Mathe-König | Einheiten-Spiel",
+                desc: "Lerne Längen, Gewichte, Zeit, Flächen und Volumen in diesem 4-Spieler-Rennspiel.",
+                kw: "Mathe-Spiel, Einheiten umrechnen, Lernspiel",
+                btn_info: "📖 Einheiten", btn_howto: "🎮 Anleitung", cat_title: "📚 Themen (Mehrfachauswahl)",
+                cat_len: "📏 Länge", cat_cap: "🥛 Volumen", cat_wei: "⚖️ Gewicht", cat_tim: "⏱️ Zeit", cat_ang: "📐 Winkel", cat_are: "🟩 Fläche", cat_vol: "📦 Rauminhalt",
+                cat_warn: "Bitte wähle mindestens ein Thema!", player_title: "👥 Spieler", p1: "1 S", p2: "2 S", p3: "3 S", p4: "4 S", btn_start: "🚀 Start!",
+                info_h2: "💡 Einheiten", howto_h2: "🎮 Anleitung",
+                howto_1: "<span class='text-yellow-400'>1.</span> Themen wählen und <span class='text-pink-400'>Start drücken!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Berühre schnell die richtige Antwort.",
+                howto_3: "<span class='text-yellow-400'>3.</span> Falsch? <span class='text-red-400'>3 Sek. Strafe!</span> Pass auf!",
+                howto_4: "<span class='text-yellow-400'>4.</span> Wer zuerst <span class='text-green-400'>10 Punkte</span> hat, ist König! 👑",
+                game_goal: "🏆 Wer zuerst 10 Punkte hat, gewinnt!", btn_home: "🏠 Start", player: "Spieler", win_msg: "Gewinnt!", btn_restart: "🔄 Nochmal", penalty: "Ups, falsch!", toast: "Sprache geändert."
+            },
+            'it': {
+                title: "Re della Matematica | Gioco delle Unità",
+                desc: "Impara lunghezza, capacità, peso, tempo, area e volume in una gara a 4 giocatori.",
+                kw: "gioco di matematica, conversioni, gioco educativo",
+                btn_info: "📖 Unità", btn_howto: "🎮 Come Giocare", cat_title: "📚 Argomenti (Scelta multipla)",
+                cat_len: "📏 Lunghezza", cat_cap: "🥛 Capacità", cat_wei: "⚖️ Peso", cat_tim: "⏱️ Tempo", cat_ang: "📐 Angolo", cat_are: "🟩 Area", cat_vol: "📦 Volume",
+                cat_warn: "Scegli almeno un argomento!", player_title: "👥 Giocatori", p1: "1 G", p2: "2 G", p3: "3 G", p4: "4 G", btn_start: "🚀 Inizia!",
+                info_h2: "💡 Unità", howto_h2: "🎮 Come Giocare",
+                howto_1: "<span class='text-yellow-400'>1.</span> Scegli gli argomenti e <span class='text-pink-400'>Inizia!</span>",
+                howto_2: "<span class='text-yellow-400'>2.</span> Tocca velocemente la risposta corretta.",
+                howto_3: "<span class='text-yellow-400'>3.</span> Sbagliato? <span class='text-red-400'>Penalità di 3 sec!</span>",
+                howto_4: "<span class='text-yellow-400'>4.</span> Il primo a <span class='text-green-400'>10 punti</span> è il Re! 👑",
+                game_goal: "🏆 Il primo a 10 vince!", btn_home: "🏠 Home", player: "Giocatore", win_msg: "Vince!", btn_restart: "🔄 Rigioca", penalty: "Ops, errore!", toast: "Lingua cambiata."
+            }
+        };
+
+        const languages = [
+            { code: 'ko', country: 'kr', name: '한국어', enName: 'Korean' },
+            { code: 'en', country: 'us', name: 'English', enName: 'English' },
+            { code: 'zh', country: 'cn', name: '中文 (简体)', enName: 'Chinese (Simplified)' },
+            { code: 'ja', country: 'jp', name: '日本語', enName: 'Japanese' },
+            { code: 'es', country: 'es', name: 'Español', enName: 'Spanish' },
+            { code: 'fr', country: 'fr', name: 'Français', enName: 'French' },
+            { code: 'de', country: 'de', name: 'Deutsch', enName: 'German' },
+            { code: 'it', country: 'it', name: 'Italiano', enName: 'Italian' },
+            { code: 'pt-br', country: 'br', name: 'Português', enName: 'Portuguese (Brazil)' },
+            { code: 'ru', country: 'ru', name: 'Русский', enName: 'Russian' },
+            { code: 'hi', country: 'in', name: 'हिन्दी', enName: 'Hindi' },
+            { code: 'bn', country: 'bd', name: 'বাংলা', enName: 'Bengali' },
+            { code: 'id', country: 'id', name: 'Bahasa Indonesia', enName: 'Indonesian' },
+            { code: 'vi', country: 'vn', name: 'Tiếng Việt', enName: 'Vietnamese' },
+            { code: 'th', country: 'th', name: 'ไทย', enName: 'Thai' },
+            { code: 'tr', country: 'tr', name: 'Türkçe', enName: 'Turkish' }
+        ];
+
+        let currentLang = 'en';
+
+        // 폰트 사이즈 동적 조정
+        function resizeDynamicTexts() {
+            document.querySelectorAll('.dynamic-text').forEach(el => {
+                el.style.fontSize = '';
+                let fontSizeStr = window.getComputedStyle(el).fontSize;
+                let fontSize = parseFloat(fontSizeStr);
+                while (el.scrollWidth > el.clientWidth && fontSize > 10) {
+                    fontSize -= 1;
+                    el.style.fontSize = fontSize + 'px';
+                }
+            });
+        }
+
+        function setLanguage(langCode, showToastMsg = true) {
+            currentLang = langCode;
+            
+            // 파일 직접 열기(로컬 환경) 등에서 발생하는 보안 에러를 막기 위한 try-catch 추가
+            try {
+                localStorage.setItem('kingsmath_lang', langCode);
+            } catch (e) {
+                console.warn("로컬 환경 제한으로 인해 언어 설정이 저장되지 않았습니다.", e);
+            }
+            
+            try {
+                const newUrl = new URL(window.location);
+                newUrl.searchParams.set('lang', langCode);
+                window.history.pushState({}, '', newUrl);
+            } catch (e) {
+                console.warn("로컬 환경 제한으로 인해 URL 파라미터가 갱신되지 않았습니다.", e);
+            }
+
+            const langObj = i18nData[langCode];
+            const langInfo = languages.find(l => l.code === langCode);
+
+            const currentFlag = document.getElementById('currentFlag');
+            if (currentFlag) currentFlag.src = `https://flagcdn.com/w40/${langInfo.country}.png`;
+            
+            const currentLangName = document.getElementById('currentLangName');
+            if (currentLangName) currentLangName.textContent = langInfo.name;
+
+            const seoTitle = document.getElementById('seo-title');
+            if (seoTitle) seoTitle.textContent = langObj.title;
+
+            ['seo-desc', 'og-title', 'og-desc', 'tw-title', 'tw-desc'].forEach(id => {
+                const metaTag = document.getElementById(id);
+                if (metaTag) {
+                    if (id.includes('title')) metaTag.content = langObj.title;
+                    else metaTag.content = langObj.desc;
+                }
+            });
+
+            const seoKw = document.getElementById('seo-kw');
+            if (seoKw) seoKw.content = langObj.kw;
+            
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (langObj[key]) el.innerHTML = langObj[key];
+            });
+
+            if (typeof teams !== 'undefined' && teams.length > 0) {
+                teams.forEach(t => {
+                    const playerTitles = t.element.querySelectorAll('.player-title');
+                    if(playerTitles[0]) playerTitles[0].innerHTML = `<span data-i18n="player">${langObj.player}</span> ${t.pNum}`;
+                    if(playerTitles[1]) playerTitles[1].innerHTML = `<span data-i18n="penalty">${langObj.penalty}</span>`;
+                });
+            }
+
+            setTimeout(resizeDynamicTexts, 50);
+            if (showToastMsg) showToast(langInfo.name, langObj.toast);
+        }
+
+        const langTriggerBtn = document.getElementById('langTriggerBtn');
+        const langModal = document.getElementById('langModal');
+        const closeLangModalBtn = document.getElementById('closeModalBtn');
+        const searchInput = document.getElementById('searchInput');
+        const languageGrid = document.getElementById('languageGrid');
+        const noResult = document.getElementById('noResult');
+        const toastNotification = document.getElementById('toastNotification');
+        let toastTimeout;
+
+        function renderLanguages(filterText = '') {
+            languageGrid.innerHTML = '';
+            const lowerFilter = filterText.toLowerCase();
+            
+            const filteredLangs = languages.filter(lang => 
+                lang.name.toLowerCase().includes(lowerFilter) || 
+                lang.enName.toLowerCase().includes(lowerFilter) ||
+                lang.code.toLowerCase().includes(lowerFilter)
+            );
+
+            if (filteredLangs.length === 0) {
+                languageGrid.classList.add('hidden');
+                noResult.classList.remove('hidden');
+                noResult.classList.add('flex');
+            } else {
+                languageGrid.classList.remove('hidden');
+                noResult.classList.add('hidden');
+                noResult.classList.remove('flex');
+
+                filteredLangs.forEach(lang => {
+                    const isSelected = lang.code === currentLang;
+                    const baseClasses = "flex items-center gap-3 p-3 rounded-xl border cursor-pointer transition-all duration-200 group relative overflow-hidden";
+                    const stateClasses = isSelected 
+                        ? "bg-gray-800 border-yellow-500 ring-1 ring-yellow-500/50" 
+                        : "bg-gray-800/40 border-gray-700 hover:bg-gray-700 hover:border-gray-500";
+
+                    const flagUrl = `https://flagcdn.com/w40/${lang.country}.png`;
+
+                    const btn = document.createElement('div');
+                    btn.className = `${baseClasses} ${stateClasses}`;
+                    btn.innerHTML = `
+                        <div class="shrink-0 w-8 h-6 rounded overflow-hidden shadow-sm border border-gray-700/50">
+                            <img src="${flagUrl}" alt="${lang.country}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300">
+                        </div>
+                        <div class="flex-1 min-w-0 flex flex-col items-start">
+                            <span class="text-sm font-medium text-white truncate w-full ${isSelected ? 'text-yellow-400' : ''}">${lang.name}</span>
+                            <span class="text-xs text-gray-400 truncate w-full">${lang.enName}</span>
+                        </div>
+                        ${isSelected ? '<i class="fa-solid fa-circle-check text-yellow-500 text-lg ml-2"></i>' : ''}
+                    `;
+                    btn.addEventListener('click', () => {
+                        setLanguage(lang.code);
+                        closeLangModal();
+                    });
+                    languageGrid.appendChild(btn);
+                });
+            }
+        }
+
+        function openLangModal() {
+            renderLanguages(); 
+            langModal.classList.add('active');
+            document.body.style.overflow = 'hidden'; 
+            setTimeout(() => searchInput.focus(), 100);
+        }
+
+        function closeLangModal() {
+            langModal.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        function showToast(langName, msg) {
+            document.getElementById('ui-toast').textContent = msg;
+            document.getElementById('toastLangName').textContent = langName;
+            
+            toastNotification.classList.add('show');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toastNotification.classList.remove('show');
+            }, 3000);
+        }
+
+        if (langTriggerBtn) langTriggerBtn.addEventListener('click', openLangModal);
+        if (closeLangModalBtn) closeLangModalBtn.addEventListener('click', closeLangModal);
+        if (langModal) langModal.addEventListener('click', (e) => { if (e.target === langModal) closeLangModal(); });
+        if (searchInput) searchInput.addEventListener('input', (e) => renderLanguages(e.target.value));
+
+        // =====================================
+        // 브라우저 기본 동작 차단 JS
+        // =====================================
+        document.addEventListener('contextmenu', e => e.preventDefault(), { passive: false });
+        document.addEventListener('wheel', e => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); } }, { passive: false });
+        document.addEventListener('touchstart', e => { if (e.touches.length > 1) { e.preventDefault(); } }, { passive: false });
+        let lastTouchEnd = 0;
+        document.addEventListener('touchend', e => {
+            let now = (new Date()).getTime();
+            if (now - lastTouchEnd <= 300) { e.preventDefault(); }
+            lastTouchEnd = now;
+        }, { passive: false });
+
+        // =====================================
+        // 모달창 로직 (단위 알아보기 / 게임 방법)
+        // =====================================
+        const unitInfoData = [
+            { id: 'cat_len', lines: ['1 km = 1,000 m', '1 m = 100 cm', '1 cm = 10 mm'] },
+            { id: 'cat_cap', lines: ['1 L = 1,000 mL'] },
+            { id: 'cat_wei', lines: ['1 t = 1,000 kg', '1 kg = 1,000 g'] },
+            { id: 'cat_tim', lines: ['1 일 = 24 시간', '1 시간 = 60 분', '1 분 = 60 초'] },
+            { id: 'cat_ang', lines: ['1 직각 = 90 도'] },
+            { id: 'cat_are', lines: ['1 km² = 1,000,000 m²', '1 m² = 10,000 cm²'] },
+            { id: 'cat_vol', lines: ['1 m³ = 1,000 L', '1 L = 1,000 cm³', '1 cm³ = 1 mL'] }
+        ];
+        let currentInfoIdx = 0;
+
+        const infoModalOverlay = document.getElementById('info-modal');
+        const infoTitle = document.getElementById('info-title');
+        const infoLines = document.getElementById('info-lines');
+        const infoCharacterImg = document.getElementById('info-character-img');
+
+        function updateInfoModal() {
+            const data = unitInfoData[currentInfoIdx];
+            infoTitle.innerHTML = i18nData[currentLang][data.id] || "단위"; 
+            infoLines.innerHTML = data.lines.map(line => `<p class="drop-shadow-sm text-yellow-100">${line}</p>`).join('');
+            const charNum = (currentInfoIdx % 4) + 1;
+            infoCharacterImg.src = `${charNum}p-o.png`;
+        }
+
+        document.getElementById('btn-info-modal').addEventListener('click', () => {
+            currentInfoIdx = 0;
+            updateInfoModal();
+            infoModalOverlay.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-info').addEventListener('click', () => {
+            infoModalOverlay.classList.add('hidden');
+        });
+        document.getElementById('btn-prev-info').addEventListener('click', () => {
+            currentInfoIdx = (currentInfoIdx - 1 + unitInfoData.length) % unitInfoData.length;
+            updateInfoModal();
+        });
+        document.getElementById('btn-next-info').addEventListener('click', () => {
+            currentInfoIdx = (currentInfoIdx + 1) % unitInfoData.length;
+            updateInfoModal();
+        });
+
+        const howtoModalOverlay = document.getElementById('howto-modal');
+        document.getElementById('btn-howto-modal').addEventListener('click', () => {
+            howtoModalOverlay.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-howto').addEventListener('click', () => {
+            howtoModalOverlay.classList.add('hidden');
+        });
+
+        // =====================================
+        // 게임 로직
+        // =====================================
+        const CONVERSIONS = {
+            length: [ { u1: 'cm', u2: 'mm', rate: 10 }, { u1: 'm', u2: 'cm', rate: 100 }, { u1: 'km', u2: 'm', rate: 1000 } ],
+            capacity: [ { u1: 'L', u2: 'mL', rate: 1000 } ],
+            weight: [ { u1: 'kg', u2: 'g', rate: 1000 }, { u1: 't', u2: 'kg', rate: 1000 } ],
+            time: [ { u1: '분', u2: '초', rate: 60 }, { u1: '시간', u2: '분', rate: 60 }, { u1: '일', u2: '시간', rate: 24 } ],
+            angle: [ { u1: '직각', u2: '도', rate: 90 } ],
+            area: [ { u1: 'm²', u2: 'cm²', rate: 10000 }, { u1: 'km²', u2: 'm²', rate: 1000000 } ],
+            volume: [ { u1: 'cm³', u2: 'mL', rate: 1 }, { u1: 'L', u2: 'cm³', rate: 1000 }, { u1: 'm³', u2: 'L', rate: 1000 } ]
+        };
+
+        const GOAL_SCORE = 10; 
+        const PENALTY_SEC = 3; 
+        let playerCount = 4;
+        let activeCategories = [];
+        let teams = [];
+        let isGameOver = false;
+
+        document.querySelectorAll('.cat-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                btn.classList.toggle('selected');
+                document.getElementById('cat-warning').classList.add('hidden');
+            });
+        });
+
+        document.querySelectorAll('.player-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.player-btn').forEach(b => {
+                    b.classList.remove('selected'); b.classList.add('text-gray-400');
+                });
+                btn.classList.add('selected'); btn.classList.remove('text-gray-400');
+                playerCount = parseInt(btn.dataset.val);
+            });
+        });
+
+        class Team {
+            constructor(id) {
+                this.id = id; 
+                this.pNum = id + 1; 
+                this.score = 0;
+                this.isLocked = false;
+                this.currentRule = null;
+                this.feedbackTimer = null;
+                this.element = this.createUI();
+                this.generateQuestion();
+            }
+
+            createUI() {
+                const div = document.createElement('div');
+                div.className = `team-card team-${this.pNum}`;
+                div.id = `team-${this.pNum}`;
+                
+                const langObj = i18nData[currentLang];
+                
+                div.innerHTML = `
+                    <div class="player-title text-center text-gray-300"><span data-i18n="player">${langObj.player}</span> ${this.pNum}</div>
+                    <div class="progress-bar"><div class="progress-fill" style="width: 0%"></div></div>
+                    <div class="score-info text-center"><span class="score-text text-yellow-400">0</span> / ${GOAL_SCORE}</div>
+                    
+                   <div class="flex-1 flex flex-col justify-start items-center w-full pt-[20%]">
+                        <div class="question-box text-white text-center drop-shadow-md break-keep w-full"></div>
+                        
+                        <div class="w-full flex flex-row gap-1 md:gap-2 mt-4 md:mt-8">
+                            <button class="choice-btn btn-a flex-1"><span class="btn-text"></span></button>
+                            <button class="choice-btn btn-b flex-1"><span class="btn-text"></span></button>
+                        </div>
+                    </div>
+
+                    <div class="feedback-container">
+                        <div class="speech-bubble"></div>
+                        <img src="" class="feedback-img" alt="feedback">
+                    </div>
+
+                    <div class="penalty-overlay">
+                        <div class="player-title text-white mb-1 z-20" data-i18n="penalty">${langObj.penalty}</div>
+                        <div class="penalty-time">3</div>
+                    </div>
+                `;
+
+                const btnA = div.querySelector('.btn-a');
+                const btnB = div.querySelector('.btn-b');
+                
+                btnA.addEventListener('pointerdown', (e) => { e.preventDefault(); this.checkAnswer(0); });
+                btnB.addEventListener('pointerdown', (e) => { e.preventDefault(); this.checkAnswer(1); });
+
+                this.ui = {
+                    scoreText: div.querySelector('.score-text'),
+                    progressFill: div.querySelector('.progress-fill'),
+                    question: div.querySelector('.question-box'),
+                    btnA_text: div.querySelector('.btn-a .btn-text'),
+                    btnB_text: div.querySelector('.btn-b .btn-text'),
+                    feedbackContainer: div.querySelector('.feedback-container'),
+                    img: div.querySelector('.feedback-img'),
+                    bubble: div.querySelector('.speech-bubble'),
+                    penaltyLayer: div.querySelector('.penalty-overlay'),
+                    penaltyTime: div.querySelector('.penalty-time')
+                };
+                return div;
+            }
+
+            generateQuestion() {
+                if (isGameOver || this.isLocked) return;
+
+                const catKey = activeCategories[Math.floor(Math.random() * activeCategories.length)];
+                const rules = CONVERSIONS[catKey];
+                this.currentRule = rules[Math.floor(Math.random() * rules.length)];
+
+                let val1 = Math.floor(Math.random() * 15) + 1;
+                if (this.currentRule.u1 === '직각') val1 = Math.floor(Math.random() * 4) + 1;
+
+                const correctVal = val1 * this.currentRule.rate;
+                const correctText = `${correctVal.toLocaleString()} ${this.currentRule.u2}`;
+
+                let wrongVal;
+                
+                if (catKey === 'time' || catKey === 'angle') {
+                    const wrongType = Math.random();
+                    if (wrongType < 0.33) {
+                        wrongVal = correctVal * 10;
+                    } else if (wrongType < 0.66 && correctVal >= 10) {
+                        wrongVal = correctVal / 10;
+                    } else {
+                        wrongVal = correctVal + (Math.floor(Math.random() * 5) + 1) * Math.pow(10, Math.floor(Math.log10(correctVal || 1)));
+                    }
+                } else {
+                    if (correctVal >= 10 && correctVal % 10 === 0 && Math.random() < 0.5) {
+                        wrongVal = correctVal / 10;
+                    } else {
+                        wrongVal = correctVal * 10;
+                    }
+                }
+                
+                if(wrongVal % 1 !== 0) wrongVal = Math.floor(wrongVal);
+                if(wrongVal === correctVal || wrongVal === 0) wrongVal = correctVal * 10;
+
+                const wrongText = `${wrongVal.toLocaleString()} ${this.currentRule.u2}`;
+
+                this.correctIdx = Math.random() < 0.5 ? 0 : 1;
+                
+                this.ui.question.innerHTML = `${val1} ${this.currentRule.u1} <br><span class="text-yellow-400">= ?</span>`;
+                
+                if (this.correctIdx === 0) {
+                    this.ui.btnA_text.innerText = correctText;
+                    this.ui.btnB_text.innerText = wrongText;
+                } else {
+                    this.ui.btnA_text.innerText = wrongText;
+                    this.ui.btnB_text.innerText = correctText;
+                }
+                
+                setTimeout(resizeDynamicTexts, 50);
+            }
+
+            playFeedback(isCorrect) {
+                const result = isCorrect ? 'o' : 'x';
+                
+                const audio = new Audio(`${this.pNum}p-${result}.mp3`);
+                audio.play().catch(e => console.log("사운드 재생 실패:", e));
+
+                this.ui.img.src = `${this.pNum}p-${result}.png`;
+                this.ui.feedbackContainer.style.display = 'flex';
+                
+                if (isCorrect) {
+                    this.ui.bubble.style.display = 'none';
+                    clearTimeout(this.feedbackTimer);
+                    this.feedbackTimer = setTimeout(() => {
+                        if(!isGameOver) this.ui.feedbackContainer.style.display = 'none';
+                    }, 2000);
+                } else {
+                    this.ui.bubble.style.display = 'block';
+                    this.ui.bubble.innerText = `1 ${this.currentRule.u1} = ${this.currentRule.rate.toLocaleString()} ${this.currentRule.u2}`;
+                }
+            }
+
+            checkAnswer(idx) {
+                if (this.isLocked || isGameOver) return;
+
+                if (idx === this.correctIdx) {
+                    this.score++;
+                    this.ui.scoreText.innerText = this.score;
+                    this.ui.progressFill.style.width = `${(this.score / GOAL_SCORE) * 100}%`;
+                    
+                    this.playFeedback(true);
+
+                    if (this.score >= GOAL_SCORE) {
+                        endGame(this.pNum);
+                    } else {
+                        this.isLocked = true;
+                        setTimeout(() => {
+                            this.isLocked = false;
+                            this.generateQuestion();
+                        }, 400);
+                    }
+                } else {
+                    this.playFeedback(false);
+                    this.applyPenalty();
+                }
+            }
+
+            applyPenalty() {
+                this.isLocked = true;
+                this.ui.penaltyLayer.style.display = 'flex';
+                let timeLeft = PENALTY_SEC;
+                this.ui.penaltyTime.innerText = timeLeft;
+
+                const timer = setInterval(() => {
+                    timeLeft--;
+                    if (timeLeft <= 0) {
+                        clearInterval(timer);
+                        this.isLocked = false;
+                        this.ui.penaltyLayer.style.display = 'none';
+                        this.ui.feedbackContainer.style.display = 'none'; 
+                        this.generateQuestion(); 
+                    } else {
+                        this.ui.penaltyTime.innerText = timeLeft;
+                    }
+                }, 1000);
+            }
+        }
+
+        document.getElementById('btn-start').addEventListener('click', () => {
+            activeCategories = Array.from(document.querySelectorAll('.cat-btn.selected')).map(btn => btn.dataset.val);
+            if (activeCategories.length === 0) {
+                document.getElementById('cat-warning').classList.remove('hidden');
+                return;
+            }
+
+            document.body.style.overflow = 'hidden';
+            document.getElementById('langSelectorContainer').style.display = 'none';
+            document.getElementById('setup-screen').classList.add('hidden');
+            document.getElementById('game-screen').classList.remove('hidden');
+
+            const board = document.getElementById('game-board');
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${playerCount}, minmax(0, 1fr))`;
+            teams = [];
+
+            for (let i = 0; i < playerCount; i++) {
+                const team = new Team(i);
+                teams.push(team);
+                board.appendChild(team.element);
+            }
+        });
+
+        document.getElementById('btn-home').addEventListener('click', () => {
+            if (document.fullscreenElement) {
+                isGameOver = false;
+                document.getElementById('langSelectorContainer').style.display = 'block';
+                document.getElementById('game-board').innerHTML = ''; 
+                
+                document.getElementById('game-screen').classList.add('hidden');
+                document.getElementById('winner-screen').style.display = 'none';
+                document.getElementById('setup-screen').classList.remove('hidden');
+            } else {
+                location.reload();
+            }
+        });
+
+        function endGame(winnerNum) {
+            isGameOver = true;
+            document.getElementById('winner-screen').style.display = 'flex';
+            
+            const langObj = i18nData[currentLang];
+            document.getElementById('winner-title').innerText = `🎉 ${langObj.player} ${winnerNum} ${langObj.win_msg} 🎉`;
+            
+            setTimeout(resizeDynamicTexts, 50);
+        }
+
+        // =====================================
+        // 제일 마지막에서 안전하게 언어 초기화 실행
+        // =====================================
+        function initLanguage() {
+            let detectedLang = 'en';
+            
+            try {
+                const urlParams = new URLSearchParams(window.location.search);
+                const urlLang = urlParams.get('lang');
+                let storageLang = null;
+                
+                try { storageLang = localStorage.getItem('kingsmath_lang'); } catch(e) {}
+                
+                const browserLang = navigator.language.split('-')[0].toLowerCase();
+                const browserLangFull = navigator.language.toLowerCase();
+                
+                if (urlLang && i18nData[urlLang]) {
+                    detectedLang = urlLang; 
+                } else if (storageLang && i18nData[storageLang]) {
+                    detectedLang = storageLang; 
+                } else {
+                    if (i18nData[browserLangFull]) detectedLang = browserLangFull; 
+                    else if (i18nData[browserLang]) detectedLang = browserLang;
+                }
+            } catch (e) {
+                console.warn('초기 언어 감지 오류, 기본값으로 설정합니다.', e);
+            }
+
+            setLanguage(detectedLang, false);
+        }
+
+        initLanguage();
+        window.addEventListener('resize', resizeDynamicTexts);
+    </script>
+</body>
+</html>
