@@ -1314,19 +1314,31 @@
             const finishedTeams = teams.filter(t => t.isFinished);
             const unfinishedTeams = teams.filter(t => !t.isFinished);
             
-            finishedTeams.sort((a, b) => a.clearTime - b.clearTime);
-            finishedTeams.forEach((team, index) => {
-                team.rank = index + 1;
-            });
-            
-            unfinishedTeams.sort((a, b) => b.score - a.score);
-            const startRank = finishedTeams.length + 1;
-            unfinishedTeams.forEach((team, index) => {
-                team.rank = startRank + index;
-                team.clearTime = null;
-                team.isFinished = true;
-                team.isLocked = true;
-            });
+    // 1. 완주한 팀 등수 매기기 (클리어 시간 기준)
+finishedTeams.sort((a, b) => a.clearTime - b.clearTime);
+finishedTeams.forEach((team, index) => {
+    // 이전 팀과 완주 시간이 같다면 이전 팀의 등수를 그대로 사용 (공동 등수)
+    if (index > 0 && team.clearTime === finishedTeams[index - 1].clearTime) {
+        team.rank = finishedTeams[index - 1].rank;
+    } else {
+        team.rank = index + 1;
+    }
+});
+
+// 2. 완주하지 못한 팀 등수 매기기 (맞힌 문제 수 기준)
+unfinishedTeams.sort((a, b) => b.score - a.score);
+const startRank = finishedTeams.length + 1;
+unfinishedTeams.forEach((team, index) => {
+    // 이전 팀과 점수가 같다면 이전 팀의 등수를 그대로 사용 (공동 등수)
+    if (index > 0 && team.score === unfinishedTeams[index - 1].score) {
+        team.rank = unfinishedTeams[index - 1].rank;
+    } else {
+        team.rank = startRank + index;
+    }
+    team.clearTime = null;
+    team.isFinished = true;
+    team.isLocked = true;
+});
             
             teams.forEach(team => {
                 team.displayFinishState();
