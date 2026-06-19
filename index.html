@@ -143,8 +143,8 @@
         @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
         
         .winner-screen {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.9); z-index: 2000;
-            display: none; flex-direction: column; align-items: center; justify-content: center;
+            position: fixed; inset: 0; background: transparent; z-index: 2000;
+            display: none;
         }
 
         /* 모달 및 언어 선택기는 기본 폰트 적용 (게임 폰트와 충돌 방지) */
@@ -176,6 +176,12 @@
         .lang-toast.show { transform: translateY(0); opacity: 1; }
         
         .dynamic-text { transition: font-size 0.2s ease; }
+        .finish-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.85); z-index: 1000;
+            display: none; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(3px);
+        }
+        .finish-rank { font-size: clamp(3rem, 6vw, 5rem); text-shadow: 0 0 20px rgba(251,191,36,0.6); animation: pulse 1s infinite; }
+        .finish-time { font-size: clamp(1rem, 2vw, 1.8rem); color: #fff; margin-top: 1vh; }
     </style>
 </head>
 <body>
@@ -228,6 +234,9 @@
         <button id="btn-start" class="dynamic-text bg-gradient-to-r from-pink-500 to-orange-400 hover:from-pink-600 hover:to-orange-500 text-white text-3xl py-3 px-10 rounded-full shadow-2xl transform transition hover:scale-105 active:scale-95" data-i18n="btn_start">
             🚀 레이스 시작!
         </button>
+        <button id="btn-other-games" onclick="location.href='https://킹수학.com'" class="dynamic-text mt-4 bg-gray-800 hover:bg-gray-700 text-white text-xl py-2 px-8 rounded-full border-2 border-gray-600 shadow-xl transition active:scale-95" data-i18n="btn_other_games">
+            🎮 다른 게임 고르기
+        </button>
     </div>
 
     <div id="info-modal" class="hidden fixed inset-0 bg-black/85 z-[2000] flex justify-center items-center backdrop-blur-sm p-4">
@@ -260,14 +269,19 @@
     </div>
 
     <div id="game-screen" class="hidden w-full h-full flex flex-col p-2">
-        <div class="dynamic-text text-center text-lg md:text-xl text-gray-400 mb-1" style="height: 4vh; min-height: 24px;" data-i18n="game_goal">🏆 먼저 10문제를 맞추는 사람이 승리!</div>
+        <div class="flex items-center justify-center gap-4 mb-1 relative" style="height: 5vh; min-height: 30px;">
+            <div class="dynamic-text text-center text-lg md:text-xl text-gray-400" data-i18n="game_goal">🏆 먼저 10문제를 맞추는 사람이 승리!</div>
+            <div id="timer-container" class="flex items-center gap-2 bg-gray-900 border border-gray-700 px-4 py-1 rounded-full text-yellow-400 font-bold text-lg md:text-xl shadow-lg">
+                <i class="fa-solid fa-stopwatch text-yellow-500 animate-pulse"></i>
+                <span id="game-timer-text">60.0초</span>
+            </div>
+        </div>
         <div id="game-board" class="flex-1 grid gap-2 md:gap-4 w-full pb-2 h-full"></div>
         <button id="btn-home" class="dynamic-text absolute top-2 left-2 bg-gray-800 p-2 md:p-3 rounded-full border-2 border-gray-600 active:scale-90 transition z-[1000] text-sm md:text-base cursor-pointer" data-i18n="btn_home">🏠 홈으로</button>
     </div>
 
     <div id="winner-screen" class="winner-screen">
-        <h1 class="text-5xl md:text-7xl text-yellow-400 mb-6 drop-shadow-lg text-center" id="winner-title">🎉 플레이어 1 우승! 🎉</h1>
-        <button onclick="location.reload()" class="dynamic-text mt-8 bg-blue-500 text-white text-2xl md:text-3xl py-3 px-8 rounded-full border-b-4 border-blue-700 active:translate-y-1 active:border-b-0" data-i18n="btn_restart">
+        <button onclick="location.reload()" class="dynamic-text absolute top-[70%] left-[50%] -translate-x-[50%] -translate-y-[50%] bg-blue-500 hover:bg-blue-600 text-white text-2xl md:text-3xl py-3 px-8 rounded-full border-b-4 border-blue-700 shadow-[0_10px_25px_rgba(0,0,0,0.5)] active:translate-y-1 active:border-b-0 active:shadow-md transition duration-200 transform hover:scale-105 active:scale-95 z-[2100]" data-i18n="btn_restart">
             🔄 다시 하기
         </button>
     </div>
@@ -315,6 +329,10 @@
         </div>
     </div>
 
+    <div id="countdown-overlay" class="fixed inset-0 bg-black/80 flex items-center justify-center z-[99999] hidden backdrop-blur-sm">
+        <div id="countdown-number" class="text-8xl md:text-9xl font-black text-yellow-400 drop-shadow-[0_10px_30px_rgba(251,191,36,0.6)] select-none pointer-events-none transform transition-transform duration-300">3</div>
+    </div>
+
     <script>
         const i18nData = {
             'ko': {
@@ -329,7 +347,8 @@
                 howto_2: "<span class='text-yellow-400'>2.</span> 문제가 나오면, 양쪽 보기 중 올바른 값을 <span class='text-blue-400'>빠르게 터치</span>하세요.",
                 howto_3: "<span class='text-yellow-400'>3.</span> 앗! 틀리면 <span class='text-red-400'>3초 동안 패널티</span>를 받아 터치할 수 없어요. 신중하게 고르세요!",
                 howto_4: "<span class='text-yellow-400'>4.</span> 가장 먼저 <span class='text-green-400'>10문제</span>를 맞히는 플레이어가 단위 요예~킹! 👑",
-                game_goal: "🏆 먼저 10문제를 맞추는 사람이 승리!", btn_home: "🏠 홈으로", player: "Player", win_msg: "우승!", btn_restart: "🔄 다시 하기", penalty: "앗, 틀렸어요!", toast: "언어가 변경되었습니다."
+                game_goal: "🏆 먼저 10문제를 맞추는 사람이 승리!", btn_home: "🏠 홈으로", player: "Player", win_msg: "우승!", btn_restart: "🔄 다시 하기", penalty: "앗, 틀렸어요!", toast: "언어가 변경되었습니다.",
+                btn_other_games: "🎮 다른 게임 고르기", countdown_start: "시작!", rank_1st: "1등 👑", rank_2nd: "2등 🥈", rank_3rd: "3등 🥉", rank_nth: "{n}등", completed: "완주! ({time}초)", score_desc: "{score}개 맞힘"
             },
             'en': {
                 title: "Math King | Fun Elementary Unit Conversion Race",
@@ -343,7 +362,8 @@
                 howto_2: "<span class='text-yellow-400'>2.</span> Touch the correct answer quickly.",
                 howto_3: "<span class='text-yellow-400'>3.</span> Oops! Wrong answer? <span class='text-red-400'>3 sec penalty!</span> Choose carefully!",
                 howto_4: "<span class='text-yellow-400'>4.</span> First to <span class='text-green-400'>10 points</span> is the Math King! 👑",
-                game_goal: "🏆 First to 10 points wins!", btn_home: "🏠 Home", player: "Player", win_msg: "Wins!", btn_restart: "🔄 Play Again", penalty: "Oops, wrong!", toast: "Language changed."
+                game_goal: "🏆 First to 10 points wins!", btn_home: "🏠 Home", player: "Player", win_msg: "Wins!", btn_restart: "🔄 Play Again", penalty: "Oops, wrong!", toast: "Language changed.",
+                btn_other_games: "🎮 Other Games", countdown_start: "START!", rank_1st: "1st 👑", rank_2nd: "2nd 🥈", rank_3rd: "3rd 🥉", rank_nth: "{n}th", completed: "Finished! ({time}s)", score_desc: "{score} / 10"
             },
             'zh': {
                 title: "数学之王 | 趣味小学单位换算赛车游戏",
@@ -805,6 +825,9 @@
         let activeCategories = [];
         let teams = [];
         let isGameOver = false;
+        let isCountdown = false;
+        let gameTimeRemaining = 60000;
+        let timerInterval = null;
 
         document.querySelectorAll('.cat-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -829,6 +852,9 @@
                 this.pNum = id + 1; 
                 this.score = 0;
                 this.isLocked = false;
+                this.isFinished = false;
+                this.rank = null;
+                this.clearTime = null;
                 this.currentRule = null;
                 this.feedbackTimer = null;
                 this.element = this.createUI();
@@ -865,6 +891,11 @@
                         <div class="player-title text-white mb-1 z-20" data-i18n="penalty">${langObj.penalty}</div>
                         <div class="penalty-time">3</div>
                     </div>
+
+                    <div class="finish-overlay">
+                        <div class="finish-rank text-yellow-400 font-bold text-center">1등!</div>
+                        <div class="finish-time text-white text-xl"></div>
+                    </div>
                 `;
 
                 const btnA = div.querySelector('.btn-a');
@@ -883,13 +914,16 @@
                     img: div.querySelector('.feedback-img'),
                     bubble: div.querySelector('.speech-bubble'),
                     penaltyLayer: div.querySelector('.penalty-overlay'),
-                    penaltyTime: div.querySelector('.penalty-time')
+                    penaltyTime: div.querySelector('.penalty-time'),
+                    finishLayer: div.querySelector('.finish-overlay'),
+                    finishRank: div.querySelector('.finish-overlay .finish-rank'),
+                    finishTime: div.querySelector('.finish-overlay .finish-time')
                 };
                 return div;
             }
 
             generateQuestion() {
-                if (isGameOver || this.isLocked) return;
+                if (isGameOver || this.isLocked || this.isFinished) return;
 
                 const catKey = activeCategories[Math.floor(Math.random() * activeCategories.length)];
                 const rules = CONVERSIONS[catKey];
@@ -962,7 +996,7 @@
             }
 
             checkAnswer(idx) {
-                if (this.isLocked || isGameOver) return;
+                if (this.isLocked || isGameOver || this.isFinished || isCountdown) return;
 
                 if (idx === this.correctIdx) {
                     this.score++;
@@ -972,12 +1006,26 @@
                     this.playFeedback(true);
 
                     if (this.score >= GOAL_SCORE) {
-                        endGame(this.pNum);
+                        this.isFinished = true;
+                        this.isLocked = true;
+                        
+                        const finishedCount = teams.filter(t => t.isFinished).length;
+                        this.rank = finishedCount;
+                        this.clearTime = (60000 - gameTimeRemaining) / 1000;
+                        
+                        this.displayFinishState();
+                        
+                        const allCleared = teams.every(t => t.isFinished);
+                        if (allCleared) {
+                            endGame();
+                        }
                     } else {
                         this.isLocked = true;
                         setTimeout(() => {
-                            this.isLocked = false;
-                            this.generateQuestion();
+                            if (!isGameOver && !this.isFinished) {
+                                this.isLocked = false;
+                                this.generateQuestion();
+                            }
                         }, 400);
                     }
                 } else {
@@ -986,7 +1034,31 @@
                 }
             }
 
+            displayFinishState() {
+                const langObj = i18nData[currentLang];
+                this.ui.finishLayer.style.display = 'flex';
+                let rankText = '';
+                if (this.rank === 1) {
+                    rankText = langObj.rank_1st || '1등 👑';
+                } else if (this.rank === 2) {
+                    rankText = langObj.rank_2nd || '2등 🥈';
+                } else if (this.rank === 3) {
+                    rankText = langObj.rank_3rd || '3등 🥉';
+                } else {
+                    rankText = (langObj.rank_nth || '{n}등').replace('{n}', this.rank);
+                }
+                this.ui.finishRank.innerText = rankText;
+                
+                if (this.clearTime !== null && this.clearTime !== undefined) {
+                    this.ui.finishTime.innerText = `${this.clearTime.toFixed(1)}초`;
+                } else {
+                    const scoreText = (langObj.score_desc || '{score}개 맞힘').replace('{score}', this.score);
+                    this.ui.finishTime.innerText = scoreText;
+                }
+            }
+
             applyPenalty() {
+                if (this.isFinished) return;
                 this.isLocked = true;
                 this.ui.penaltyLayer.style.display = 'flex';
                 let timeLeft = PENALTY_SEC;
@@ -994,6 +1066,12 @@
 
                 const timer = setInterval(() => {
                     timeLeft--;
+                    if (this.isFinished || isGameOver) {
+                        clearInterval(timer);
+                        this.ui.penaltyLayer.style.display = 'none';
+                        this.ui.feedbackContainer.style.display = 'none';
+                        return;
+                    }
                     if (timeLeft <= 0) {
                         clearInterval(timer);
                         this.isLocked = false;
@@ -1005,6 +1083,168 @@
                     }
                 }, 1000);
             }
+        }
+
+        function playCountdownSound(freq, duration, type = 'sine') {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                const audioCtx = new AudioContextClass();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+
+                oscillator.type = type;
+                oscillator.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                
+                gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+
+                oscillator.start();
+                oscillator.stop(audioCtx.currentTime + duration);
+            } catch (e) {
+                console.warn("Audio playback failed", e);
+            }
+        }
+
+        function playWarningBeep() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                const audioCtx = new AudioContextClass();
+                
+                const playBeep = (delay) => {
+                    setTimeout(() => {
+                        const oscillator = audioCtx.createOscillator();
+                        const gainNode = audioCtx.createGain();
+                        oscillator.type = 'sine';
+                        oscillator.frequency.setValueAtTime(800, audioCtx.currentTime);
+                        
+                        gainNode.gain.setValueAtTime(0.12, audioCtx.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.1);
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioCtx.destination);
+                        
+                        oscillator.start();
+                        oscillator.stop(audioCtx.currentTime + 0.1);
+                    }, delay);
+                };
+                
+                playBeep(0);
+                playBeep(150);
+            } catch (e) {
+                console.warn("Audio warning playback failed", e);
+            }
+        }
+
+        function playGameOverSound() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return;
+                const audioCtx = new AudioContextClass();
+                
+                const notes = [523.25, 783.99, 1046.50];
+                notes.forEach((freq, index) => {
+                    setTimeout(() => {
+                        const oscillator = audioCtx.createOscillator();
+                        const gainNode = audioCtx.createGain();
+                        oscillator.type = 'triangle';
+                        oscillator.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                        
+                        gainNode.gain.setValueAtTime(0.15, audioCtx.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.35);
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioCtx.destination);
+                        
+                        oscillator.start();
+                        oscillator.stop(audioCtx.currentTime + 0.35);
+                    }, index * 120);
+                });
+            } catch (e) {
+                console.warn("Audio playback failed", e);
+            }
+        }
+
+        function startCountdown() {
+            isCountdown = true;
+            gameTimeRemaining = 60000;
+            document.getElementById('game-timer-text').innerText = '60.0초';
+            
+            const overlay = document.getElementById('countdown-overlay');
+            const numEl = document.getElementById('countdown-number');
+            overlay.classList.remove('hidden');
+            
+            let count = 3;
+            numEl.innerText = count;
+            numEl.style.transform = 'scale(1.5)';
+            setTimeout(() => { numEl.style.transform = 'scale(1)'; }, 50);
+            
+            playCountdownSound(523.25, 0.2); // C5
+            
+            const interval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    numEl.innerText = count;
+                    numEl.style.transform = 'scale(1.5)';
+                    setTimeout(() => { numEl.style.transform = 'scale(1)'; }, 50);
+                    playCountdownSound(523.25, 0.2); // C5
+                } else if (count === 0) {
+                    const langObj = i18nData[currentLang];
+                    numEl.innerText = langObj.countdown_start || 'START!';
+                    numEl.style.transform = 'scale(1.8)';
+                    setTimeout(() => { numEl.style.transform = 'scale(1)'; }, 50);
+                    playCountdownSound(880.00, 0.4); // A5
+                } else {
+                    clearInterval(interval);
+                    overlay.classList.add('hidden');
+                    isCountdown = false;
+                    startTimer();
+                }
+            }, 1000);
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            
+            const timerText = document.getElementById('game-timer-text');
+            const timerContainer = document.getElementById('timer-container');
+            const startTime = Date.now();
+            const totalDuration = 60000;
+            let lastWarningSec = 6;
+            
+            timerInterval = setInterval(() => {
+                const elapsed = Date.now() - startTime;
+                gameTimeRemaining = totalDuration - elapsed;
+                
+                if (gameTimeRemaining <= 0) {
+                    gameTimeRemaining = 0;
+                    timerText.innerText = '0.0초';
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                    endGame();
+                } else {
+                    const seconds = gameTimeRemaining / 1000;
+                    timerText.innerText = `${seconds.toFixed(1)}초`;
+                    
+                    const currentSecInt = Math.ceil(seconds);
+                    if (currentSecInt <= 5 && currentSecInt < lastWarningSec) {
+                        lastWarningSec = currentSecInt;
+                        playWarningBeep();
+                    }
+
+                    if (seconds <= 10) {
+                        timerContainer.classList.add('border-red-500', 'text-red-500', 'animate-pulse');
+                        timerContainer.classList.remove('border-gray-700', 'text-yellow-400');
+                    } else {
+                        timerContainer.classList.remove('border-red-500', 'text-red-500', 'animate-pulse');
+                        timerContainer.classList.add('border-gray-700', 'text-yellow-400');
+                    }
+                }
+            }, 100);
         }
 
         document.getElementById('btn-start').addEventListener('click', () => {
@@ -1029,11 +1269,26 @@
                 teams.push(team);
                 board.appendChild(team.element);
             }
+
+            startCountdown();
         });
 
         document.getElementById('btn-home').addEventListener('click', () => {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            isGameOver = false;
+            isCountdown = false;
+            
+            const timerContainer = document.getElementById('timer-container');
+            if (timerContainer) {
+                timerContainer.classList.remove('border-red-500', 'text-red-500', 'animate-pulse');
+                timerContainer.classList.add('border-gray-700', 'text-yellow-400');
+            }
+            document.getElementById('game-timer-text').innerText = '60.0초';
+
             if (document.fullscreenElement) {
-                isGameOver = false;
                 document.getElementById('langSelectorContainer').style.display = 'block';
                 document.getElementById('game-board').innerHTML = ''; 
                 
@@ -1045,12 +1300,40 @@
             }
         });
 
-        function endGame(winnerNum) {
+        function endGame() {
+            if (isGameOver) return;
             isGameOver = true;
-            document.getElementById('winner-screen').style.display = 'flex';
+            isCountdown = false;
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
             
-            const langObj = i18nData[currentLang];
-            document.getElementById('winner-title').innerText = `🎉 ${langObj.player} ${winnerNum} ${langObj.win_msg} 🎉`;
+            playGameOverSound();
+            
+            const finishedTeams = teams.filter(t => t.isFinished);
+            const unfinishedTeams = teams.filter(t => !t.isFinished);
+            
+            finishedTeams.sort((a, b) => a.clearTime - b.clearTime);
+            finishedTeams.forEach((team, index) => {
+                team.rank = index + 1;
+            });
+            
+            unfinishedTeams.sort((a, b) => b.score - a.score);
+            const startRank = finishedTeams.length + 1;
+            unfinishedTeams.forEach((team, index) => {
+                team.rank = startRank + index;
+                team.clearTime = null;
+                team.isFinished = true;
+                team.isLocked = true;
+            });
+            
+            teams.forEach(team => {
+                team.displayFinishState();
+            });
+
+            const winnerScreen = document.getElementById('winner-screen');
+            winnerScreen.style.display = 'flex';
             
             setTimeout(resizeDynamicTexts, 50);
         }
